@@ -830,8 +830,12 @@ function suiviAutomatReadyItems(classId) {
   panel.querySelectorAll('.automat-row').forEach(row => {
     const labelEl = row.querySelector('.automat-label');
     const rowLabel = labelEl ? labelEl.textContent.trim() : '';
-    row.querySelectorAll('a.doc.diapo').forEach(a => {
-      const title = (a.getAttribute('title') || '').trim();
+    const rowLinks = row.querySelectorAll('a.doc');
+    rowLinks.forEach(a => {
+      const isDiapo = a.classList.contains('diapo');
+      // Fiches PDF d'automatismes : affichées aussi (les liens .html "accès rapide" restent masqués)
+      if (!isDiapo && !/\.pdf$/i.test((a.getAttribute('href') || '').trim())) return;
+      const title = (a.getAttribute('title') || '').trim() || (!isDiapo && rowLinks.length > 1 ? rowLabel + ' — ' + a.textContent.trim() : '');
       const linkText = a.textContent.trim();
       let planned, plannedIsDate = false;
       if (/^\d{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(linkText)) {
